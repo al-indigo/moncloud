@@ -120,7 +120,11 @@ def main():
         if not f.is_file():
             errors.append(f"Missing SEO section: {path}")
             continue
-        page = Page(f.read_text(encoding="utf-8"))
+        page_html = f.read_text(encoding="utf-8")
+        page = Page(page_html)
+        footer = re.search(r"<footer\b[^>]*>(.*?)</footer>", page_html, re.S | re.I)
+        require(bool(footer and re.search(r"Последнее обновление:\s*\d{4}\.\d{2}\.\d{2}\.", footer.group(1))), f"{path}: original footer update date is missing or reformatted")
+        require(not footer or not re.search(r"\b[0-9a-f]{40}\b|moncloud-build\.txt", footer.group(1), re.I), f"{path}: technical build identifier leaked into footer")
         expected_title = data["site"]["title"] if path == "/" else section["title"] + " | moncloud"
         require(page.titles == [expected_title], f"{path}: unexpected or duplicate title")
         require(page.meta["description"] == [section["description"]], f"{path}: unexpected or duplicate description")
