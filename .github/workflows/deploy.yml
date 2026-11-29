@@ -2,72 +2,22 @@ name: Deploy site
 
 on:
   push:
-    branches:
-      - master
-      - main
-    paths:
-      - "assets/**"
-      - "_sass/**"
-      - "_scripts/**"
-      - "**.bib"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "Gemfile"
-      - "Gemfile.lock"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/broken-links.yml"
-      - "!.github/workflows/deploy-docker-tag.yml"
-      - "!.github/workflows/deploy-image.yml"
-      - "!.github/workflows/docker-slim.yml"
-      - "!.github/workflows/lighthouse-badger.yml"
-      - "!.github/workflows/prettier.yml"
-      - "!lighthouse_results/**"
-      - "!CONTRIBUTING.md"
-      - "!CUSTOMIZE.md"
-      - "!FAQ.md"
-      - "!INSTALL.md"
-      - "!README.md"
+    branches: [main]
   pull_request:
-    branches:
-      - master
-      - main
-    paths:
-      - "assets/**"
-      - "_sass/**"
-      - "_scripts/**"
-      - "**.bib"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "Gemfile"
-      - "Gemfile.lock"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/broken-links.yml"
-      - "!.github/workflows/deploy-docker-tag.yml"
-      - "!.github/workflows/deploy-image.yml"
-      - "!.github/workflows/docker-slim.yml"
-      - "!.github/workflows/lighthouse-badger.yml"
-      - "!.github/workflows/prettier.yml"
-      - "!lighthouse_results/**"
-      - "!CONTRIBUTING.md"
-      - "!CUSTOMIZE.md"
-      - "!FAQ.md"
-      - "!INSTALL.md"
-      - "!README.md"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: moncloud-site-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   repository_cards:
     name: Repository cards — ${{ matrix.repository }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -163,9 +113,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  deploy:
+  build:
     needs: repository_cards
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
@@ -209,8 +159,60 @@ jobs:
           npm install -g purgecss
           purgecss -c purgecss.config.js
 
-      - name: Deploy 🚀
-        if: github.event_name != 'pull_request'
+      - name: Prepare publication metadata
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > _site/moncloud-build.txt
+          touch _site/.nojekyll
+
+      - name: Checkout previously published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: .published
+          persist-credentials: false
+
+      - name: Validate SEO and local links
+        run: python bin/check-site.py _site --previous .published
+
+      - name: Upload validated site
+        uses: actions/upload-artifact@v4
+        with:
+          name: moncloud-site
+          path: _site/
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download validated site
+        uses: actions/download-artifact@v4
+        with:
+          name: moncloud-site
+          path: _site
+
+      - name: Checkout currently published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: .published
+          persist-credentials: false
+
+      - name: Prepare changed URLs
+        run: python bin/indexnow.py prepare .published _site "$RUNNER_TEMP/indexnow.json"
+
+      - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: _site
+          branch: gh-pages
+
+      - name: Notify IndexNow after public deployment
+        continue-on-error: true
+        run: python bin/indexnow.py notify "$RUNNER_TEMP/indexnow.json" "$GITHUB_SHA"
