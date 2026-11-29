@@ -179,6 +179,7 @@ kramdown:
 # Includes & excludes
 include: ["_pages", "_scripts"]
 exclude:
+  - "**/*:Zone.Identifier"
   - bin/
   - CONTRIBUTING.md
   - CUSTOMIZE.md

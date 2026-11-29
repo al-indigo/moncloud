@@ -171,6 +171,9 @@ jobs:
           path: .published
           persist-credentials: false
 
+      - name: Remove Windows download metadata from generated site
+        run: find _site -type f -name '*:Zone.Identifier' -print -delete
+
       - name: Validate SEO and local links
         run: python bin/check-site.py _site --previous .published
 

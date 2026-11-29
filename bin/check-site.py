@@ -112,6 +112,11 @@ def main():
         if not test:
             errors.append(message)
 
+    # GitHub artifact paths must also be valid on Windows.
+    for item in root.rglob("*"):
+        if re.search(r'[:*?"<>|\\\r\n]', item.name):
+            errors.append(f"Artifact-incompatible path: {item.relative_to(root)}")
+
     urls = sitemap(root)
     titles, descriptions = set(), set()
     for path, section in data["sections"].items():
