@@ -66,6 +66,9 @@ latest_posts:
 
 ### Ванильный Openstack vs moncloud
 
+<!--noindex-->
+<div data-nosnippet markdown="1">
+
 | Ванильный OpenStack | Moncloud |
 | :-- | :-- |
 | <i class="fa-solid fa-xmark"></i> Сложно или невозможно обновить | <i class="fa-solid fa-check"></i> Собственная система сопровождения, позволяющая обновлять облако |
@@ -76,3 +79,5 @@ latest_posts:
 | <i class="fa-solid fa-xmark"></i> Базовые сети | <i class="fa-solid fa-check"></i> Собственный SDN с поддержкой шифрованных виртуальных сетей, запрещающих правил firewall, NFV, SFC и других возможностей |
 | <i class="fa-solid fa-xmark"></i> PaaS в виде всегда отстающих от сообщества сервисов, которые не учитывают текущих потребностей | <i class="fa-solid fa-check"></i> Собственный расширяемый оркестратор PaaS-сервисов, позволяющий добавлять любые распределённые сервисы в качестве развёртываемых кластеров. Основан на стандарте облачных топологий OASIS TOSCA |
 
+</div>
+<!--/noindex-->

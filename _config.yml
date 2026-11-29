@@ -11,8 +11,8 @@ first_name: moncloud
 #last_name: Name
 contact_note: >
   Пишите письма на info@moncloud.ru
-description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  ООО "Системные решения"
+description: >-
+  Отечественная облачная платформа для установки на оборудование заказчика: вычислительные ресурсы, сети, платформенные сервисы, виртуальные рабочие места
 footer_text: >
   Сайт создан при помощи движка <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> и темы <a href="https://github.com/alshedivat/al-folio">al-folio</a>.
 keywords: moncloud, cloud, облако, облачная среда, облачная платформа, Openstack, acloud, Отечественная облачная платформа, VDI, wormhole, ИСП РАН, AccentOS, РБПО, QEMU, KVM, WebRTC
@@ -20,7 +20,7 @@ lang: ru # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: favicon.svg # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
 url: https://moncloud.ru # the base hostname & protocol for your site
-baseurl: / # the subpath of your site, e.g. /blog/. Leave blank for root
+baseurl: "" # the subpath of your site, e.g. /blog/. Leave blank for root
 
 #url: "https://al-indigo.github.io"
 #baseurl: "/moncloud"
@@ -68,9 +68,9 @@ max_width: 1000px
 # -----------------------------------------------------------------------------
 # Display links to the page with a preview object on social media.
 # see https://schema.org/docs/faq.html for more information
-serve_og_meta: false # Include Open Graph meta tags in the HTML head
-serve_schema_org: false # Include Schema.org in the HTML head
-og_image: # The site-wide (default for all links) Open Graph preview image
+serve_og_meta: true # Include Open Graph meta tags in the HTML head
+serve_schema_org: true # Include Schema.org in the HTML head
+og_image: /assets/img/moncloud-screen.png
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -86,6 +86,7 @@ openpanel_analytics: # your Openpanel analytics client ID (format: XXXXXXXX-XXXX
 # For Google Search Console, see https://support.google.com/webmasters/answer/9008080?hl=en#meta_tag_verification&zippy=%2Chtml-tag
 google_site_verification: # your google-site-verification ID (Google Search Console)
 bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
+yandex_site_verification: # Yandex Webmaster verification code
 
 # -----------------------------------------------------------------------------
 # Blog
@@ -237,6 +238,7 @@ sass:
 
 jekyll-minifier:
   compress_javascript: false # set to false since we are using terser as the js minifier
+  remove_comments: false
   exclude: ["robots.txt", "assets/js/search/*.js"]
 
 # -----------------------------------------------------------------------------
