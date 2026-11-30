@@ -1,5 +1,7 @@
 ---
 layout: page
+noindex: true
+sitemap: false
 title: Среда безопасной разработки полного цикла
 description: сервис для РБПО, доступный локально в организации
 #img:
