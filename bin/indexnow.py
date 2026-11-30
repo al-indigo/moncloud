@@ -34,6 +34,10 @@ def content(root, url):
 def prepare(previous, current, output):
     old, new = urls(previous), urls(current)
     changed = (old ^ new) | {url for url in old & new if content(previous, url) != content(current, url)}
+    # Demo HTML files were never in the sitemap; notify about their deletion too.
+    for path in ("assets/html/relativity.html", "assets/jupyter/blog.ipynb.html", "assets/plotly/demo.html"):
+        if (previous / path).is_file() and not (current / path).is_file():
+            changed.add(ORIGIN + "/" + path)
     if any(content(previous, ORIGIN + "/" + icon) != content(current, ORIGIN + "/" + icon)
            for icon in ("favicon.png", "favicon.svg")):
         changed.add(ORIGIN + "/")

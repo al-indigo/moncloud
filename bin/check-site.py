@@ -118,6 +118,35 @@ def main():
             errors.append(f"Artifact-incompatible path: {item.relative_to(root)}")
 
     urls = sitemap(root)
+    # Only the corporate sections, actual news and product pages belong in search.
+    # Extend this policy deliberately when launching another public section.
+    sections = set(data["sections"]) | {"/repositories/"}
+    draft_products = {"/projects/mlm/", "/projects/uns/", "/projects/public_cloud/"}
+    demo_assets = {"assets/html/relativity.html", "assets/jupyter/blog.ipynb.html",
+                   "assets/jupyter/blog.ipynb", "assets/plotly/demo.html"}
+    for path in ("blog", "_pages/dropdown", "projects/7_project", "projects/8_project", "projects/9_project", *sorted(demo_assets)):
+        require(not (root / path).exists(), f"Demo content was published: {path}")
+    for url in sorted(urls):
+        path = urlsplit(url).path
+        allowed = path in sections or bool(re.fullmatch(r"/(?:news|projects)/[A-Za-z0-9_.-]+/", path))
+        require(allowed, f"Unexpected sitemap URL: {url}")
+        require(path not in draft_products, f"Unfinished product in sitemap: {url}")
+        target = site_file(root, url)
+        if target.is_file() and target.suffix == ".html":
+            page = Page(target.read_text(encoding="utf-8"))
+            require(not any("noindex" in value.lower() for value in page.meta["robots"]), f"Noindex URL in sitemap: {url}")
+    for path in sorted(draft_products):
+        target = site_file(root, path)
+        require(target.is_file(), f"Unfinished product page must remain accessible: {path}")
+        if target.is_file():
+            page = Page(target.read_text(encoding="utf-8"))
+            require(any("noindex" in value.lower() for value in page.meta["robots"]), f"Unfinished product is indexable: {path}")
+    # The data-driven dropdown must remain visible without generating a page.
+    home_html = (root / "index.html").read_text(encoding="utf-8")
+    require("Интересное" in home_html and all(f'href="{path}"' in home_html for path in ("/education/", "/articles/", "/repositories/", "/patents/")), "Corporate dropdown navigation is missing")
+    for path in ("/projects/6_project/", "/projects/moncloud/", "/projects/wormhole/"):
+        require(ORIGIN + path in urls, f"Real product missing from sitemap: {path}")
+
     titles, descriptions = set(), set()
     for path, section in data["sections"].items():
         url = ORIGIN + path
