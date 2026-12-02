@@ -97,7 +97,7 @@
                 </li>
               {% else %}
                 {% assign parent_link = p.permalink | remove: 'index.html' %}
-                <li class="nav-item {% if page.url contains parent_link %}active{% endif %}">
+                <li class="nav-item {% unless p.permalink contains '://' %}{% if page.url contains parent_link %}active{% endif %}{% endunless %}">
                   {%- if p.permalink contains '://' -%}
                     {%- assign url = p.permalink -%}
                   {%- elsif p.permalink contains '/blog/' -%}
@@ -105,11 +105,13 @@
                   {%- else -%}
                     {%- assign url = p.url -%}
                   {%- endif %}
-                  <a class="nav-link" href="{{ url | relative_url }}">
+                  <a class="nav-link" href="{% if url contains '://' %}{{ url | escape }}{% else %}{{ url | relative_url }}{% endif %}"{% if url contains '://' %} target="_blank" rel="noopener"{% endif %}>
                     {{- p.title }}
-                    {% if page.url contains p.url %}
-                      <span class="sr-only">(current)</span>
-                    {% endif %}
+                    {% unless url contains '://' %}
+                      {% if page.url contains p.url %}
+                        <span class="sr-only">(current)</span>
+                      {% endif %}
+                    {% endunless %}
                   </a>
                 </li>
               {% endif %}

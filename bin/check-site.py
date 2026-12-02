@@ -25,12 +25,15 @@ class Page(HTMLParser):
         self.titles = []
         self.jsonld = []
         self.links = []
+        self.nav_links = []
         self.capture = None
         self.buf = []
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "a" and "nav-link" in (a.get("class") or "").split():
+            self.nav_links.append(a.get("href"))
         if tag == "meta":
             self.meta[a.get("name") or a.get("property")].append(a.get("content", ""))
         if tag == "link":
@@ -143,6 +146,10 @@ def main():
             require(any("noindex" in value.lower() for value in page.meta["robots"]), f"Unfinished product is indexable: {path}")
     # The data-driven dropdown must remain visible without generating a page.
     home_html = (root / "index.html").read_text(encoding="utf-8")
+    expected_nav = ["/", "/news/", "/products/", "https://demo.moncloud.ru/demo/",
+                    "/contacts/", "#", "https://docs.moncloud.ru"]
+    require(Page(home_html).nav_links[:len(expected_nav)] == expected_nav,
+            "Primary navbar links are missing, duplicated or out of order")
     require("Интересное" in home_html and all(f'href="{path}"' in home_html for path in ("/education/", "/articles/", "/repositories/", "/patents/")), "Corporate dropdown navigation is missing")
     for path in ("/projects/6_project/", "/projects/moncloud/", "/projects/wormhole/"):
         require(ORIGIN + path in urls, f"Real product missing from sitemap: {path}")
