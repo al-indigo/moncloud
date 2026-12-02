@@ -14,21 +14,36 @@ ninja.data = [{
           description: "",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/news/";
+            
+              window.location.href = "/news/";
+            
           },
         },{id: "nav-продукты",
           title: "Продукты",
           description: "",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/products/";
+            
+              window.location.href = "/products/";
+            
+          },
+        },{id: "nav-демо",
+          title: "Демо",
+          description: "",
+          section: "Navigation",
+          handler: () => {
+            
+              window.open("https://demo.moncloud.ru/demo/", "_blank", "noopener");
+            
           },
         },{id: "nav-контакты",
           title: "Контакты",
           description: "",
           section: "Navigation",
           handler: () => {
-            window.location.href = "/contacts/";
+            
+              window.location.href = "/contacts/";
+            
           },
         },{id: "dropdown-обучение",
               title: "Обучение",
